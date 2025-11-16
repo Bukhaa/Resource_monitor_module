@@ -128,14 +128,25 @@ static int proc_show_stats(struct seq_file * m, void * v)
 
 static int proc_open_stats(struct inode * inode, struct file * file)
 {
+    if (!try_module_get(THIS_MODULE))
+        return -ENODEV;
+
     return single_open(file, proc_show_stats, NULL);
+}
+
+static int proc_release_stats(struct inode *inode, struct file *file)
+{
+    int ret = single_release(inode, file);
+    module_put(THIS_MODULE);
+
+    return ret;
 }
 
 static const struct proc_ops proc_file_fops = {
     .proc_open = proc_open_stats,
     .proc_read = seq_read,
     .proc_lseek = seq_lseek,
-    .proc_release = single_release,
+    .proc_release = proc_release_stats,
 };
 
 static void timer_callback(struct timer_list * t)
