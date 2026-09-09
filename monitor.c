@@ -183,7 +183,11 @@ static int __init monitor_init(void)
 
 static void __exit monitor_exit(void)
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 0, 0)
+    timer_delete_sync(&update_timer);
+#else
     del_timer_sync(&update_timer);
+#endif
     remove_proc_entry(PROCFS_NAME, NULL);
     pr_info("/proc/%s removed\n", PROCFS_NAME);
 }
