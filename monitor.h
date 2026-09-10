@@ -21,6 +21,10 @@
 #define TRANSFER_MB_SIZE   1024 * 1024
 #define MAX_CPUS           NR_CPUS
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0)
+    #define HAVE_PROC_OPS
+#endif
+
 typedef struct system_stats
 {
     unsigned int processes;
